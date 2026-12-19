@@ -1553,6 +1553,10 @@ server_client_key_callback(struct cmdq_item *item, void *data)
 		cmd_find_from_client(&fs, c, 0);
 	wp = fs.wp;
 
+	/* Terminal replies bypass bindings and keyboard encoding. */
+	if (key == KEYC_PASSTHROUGH)
+		goto paste_key;
+
 	/* Forward mouse keys if disabled. */
 	if (KEYC_IS_MOUSE(key) && !options_get_number(s->options, "mouse"))
 		goto forward_key;
@@ -1743,7 +1747,7 @@ forward_key:
 paste_key:
 	if (c->flags & CLIENT_READONLY)
 		goto out;
-	if (event->buf != NULL)
+	if (wp != NULL && event->buf != NULL)
 		window_pane_paste(wp, key, event->buf, event->len);
 	key = KEYC_NONE;
 	goto out;
@@ -1834,6 +1838,10 @@ server_client_handle_key0(struct client *c, struct key_event *event,
 		return (0);
 	}
 
+	/* Queue terminal replies without offering them to prompts or menus. */
+	if (event->key == KEYC_PASSTHROUGH)
+		goto queue_key;
+
 	/*
 	 * Dead panes waiting for a key, modal cancel keys, panes capturing all
 	 * keys and the command prompt are special cases. The queue might be
@@ -1914,6 +1922,8 @@ server_client_handle_key0(struct client *c, struct key_event *event,
 			}
 		}
 	}
+
+queue_key:
 	if (check)
 		return (1);
 
