@@ -75,7 +75,16 @@ assert_key 'Escape [65;2u' 'A'
 assert_key 'Escape [9;5u' 'C-Tab'
 assert_key 'Escape [9;2u' 'BTab'
 assert_key 'Escape [13;5u' 'C-Enter'
+
+# Omitted modifiers default to 1, including the cases from issue 6046.
 assert_key 'Escape [27u' 'Escape'
+assert_key 'Escape [27;1u' 'Escape'
+assert_key 'Escape [13u' 'Enter'
+assert_key 'Escape [9u' 'Tab'
+assert_key 'Escape [127u' 'BSpace'
+assert_key 'Escape [57399u' 'KP0'
+assert_key 'Escape [57427u' 'KPBegin'
+
 assert_key 'Escape [32;5u' 'C-Space'
 assert_key 'Escape [127;5u' 'C-BSpace'
 
@@ -123,6 +132,13 @@ wait_for_mode 'Kitty 9' || exit 1
 $TMUX2 bind-key -n A set-option -g @uppercase yes || exit 1
 $TMUX send-keys -H 1b 5b 39 37 3b 32 75 || exit 1
 wait_for_output yes $TMUX2 show-option -gqv @uppercase || exit 1
+
+# Preserve an Escape preceding an unmodified Kitty Escape key.
+$TMUX2 set-option -g assume-paste-time 0 || exit 1
+$TMUX2 set-option -g @escapes '' || exit 1
+$TMUX2 bind-key -n Escape set-option -gF @escapes '#{@escapes}E' || exit 1
+$TMUX send-keys -H 1b 1b 5b 32 37 75 || exit 1
+wait_for_output EE $TMUX2 show-option -gqv @escapes || exit 1
 
 $TMUX kill-server 2>/dev/null
 $TMUX2 kill-server 2>/dev/null
