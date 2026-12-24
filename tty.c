@@ -562,6 +562,7 @@ tty_stop_tty(struct tty *tty)
 	if (tcsetattr(c->fd, TCSANOW, &tty->tio) == -1)
 		return;
 
+	dnd_client_stop(c);
 	if (tty->term->flags & TERM_PROGRAMSTATUS)
 		tty_raw(tty, "\033]7501;state=clear\033\\");
 	tty_raw(tty, tty_term_string_ii(tty->term, TTYC_CSR, 0, ws.ws_row - 1));

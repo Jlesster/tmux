@@ -97,6 +97,7 @@ static const struct {
 	int	      (*fn)(struct tty *, const char *, size_t, size_t *, int);
 } tty_keys_replies[] = {
 	{ KEYC_REPORT_CLIPBOARD, tty_keys_clipboard },
+	{ KEYC_REPORT_DND, dnd_tty_key },
 	{ KEYC_REPORT_PROGRAM_STATUS, tty_keys_program_status },
 	{ KEYC_REPORT_SYNC, tty_keys_sync },
 	{ KEYC_REPORT_DA, tty_keys_device_attributes },
@@ -1000,6 +1001,9 @@ partial_key:
 		if (delay < 500)
 			delay = 500;
 	}
+	/* Dropped data is large and can arrive in several reads. */
+	if (len >= 5 && memcmp(buf, "\033]72;", 5) == 0 && delay < 2000)
+		delay = 2000;
 	tv.tv_sec = delay / 1000;
 	tv.tv_usec = (delay % 1000) * 1000L;
 

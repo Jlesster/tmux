@@ -504,6 +504,7 @@ server_client_lost(struct client *c)
 	free(c->ttyname);
 	free(c->clipboard_panes);
 
+	dnd_client_free(c);
 	free(c->term_name);
 	free(c->term_type);
 	tty_term_free_list(c->term_caps, c->term_ncaps);
@@ -2377,6 +2378,7 @@ server_client_loop(void)
 			server_client_check_modes(c);
 			server_client_check_redraw(c);
 			server_client_reset_state(c);
+			dnd_client_sync(c);
 		}
 		redraw_check_scene(c);
 	}

@@ -471,6 +471,7 @@ enum {
 	KEYC_REPORT_CLIPBOARD,
 	KEYC_REPORT_SYNC,
 	KEYC_REPORT_KITTY_GRAPHICS,
+	KEYC_REPORT_DND,
 	KEYC_REPORT_DA,
 	KEYC_REPORT_DA2,
 	KEYC_REPORT_XDA,
@@ -1495,6 +1496,13 @@ struct window_pane {
 
 	struct input_ctx *ictx;
 
+	/* Drag and drop registration, see dnd.c. */
+	char		*dnd_drop;
+	char		*dnd_drop_id;
+	char		*dnd_drag;
+	int		 dnd_i;
+	int		 dnd_out;
+
 	char		*program_state;
 	char		*program_kind;
 	char		*program_name;
@@ -2415,6 +2423,15 @@ struct prompt_draw_data {
 
 /* Client connection. */
 struct client {
+	/* Drag and drop state, see dnd.c. Panes are ID + 1. */
+	char			*dnd_sent_drop;
+	char			*dnd_sent_drag;
+	char			*dnd_mimes;
+	u_int			 dnd_hover;
+	u_int			 dnd_target;
+	u_int			 dnd_source;
+	u_int			 dnd_last;
+
 	const char		*name;
 	struct tmuxpeer		*peer;
 	const char		*user;
@@ -3653,6 +3670,14 @@ void	 default_window_size(struct client *, struct session *, struct window *,
 void	 recalculate_size(struct window *, int);
 void	 recalculate_sizes(void);
 void	 recalculate_sizes_now(int);
+
+/* dnd.c */
+void	 dnd_client_sync(struct client *);
+void	 dnd_client_stop(struct client *);
+void	 dnd_client_free(struct client *);
+void	 dnd_pane_reset(struct window_pane *);
+void	 dnd_from_pane(struct window_pane *, const char *);
+int	 dnd_tty_key(struct tty *, const char *, size_t, size_t *, int);
 
 /* input.c */
 #define INPUT_BUF_DEFAULT_SIZE 1048576

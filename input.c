@@ -2184,9 +2184,13 @@ input_csi_dispatch_rm_private(struct input_ctx *ictx)
 			break;
 		case 47:
 		case 1047:
+			if (ictx->wp != NULL)
+				dnd_pane_reset(ictx->wp);
 			screen_write_alternateoff(sctx, gc, 0);
 			break;
 		case 1049:
+			if (ictx->wp != NULL)
+				dnd_pane_reset(ictx->wp);
 			screen_write_alternateoff(sctx, gc, 1);
 			break;
 		case 2004:
@@ -2966,6 +2970,10 @@ input_exit_osc(struct input_ctx *ictx)
 		break;
 	case 52:
 		input_osc_52(ictx, p);
+		break;
+	case 72:
+		if (wp != NULL)
+			dnd_from_pane(wp, p);
 		break;
 	case 104:
 		input_osc_104(ictx, p);
